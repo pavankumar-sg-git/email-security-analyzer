@@ -1,0 +1,176 @@
+{% extends "detector/app_base.html" %}
+
+{% block title %}Analysis Details{% endblock %}
+
+{% block app_content %}
+
+<div class="analysis-detail-page">
+
+    <div class="detail-header">
+        <div>
+            <h3>🛡️ Email Security Report</h3>
+            <p>Detailed analysis of the selected email</p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+            ← Dashboard
+        </a>
+    </div>
+
+    <!-- Overall Risk -->
+    <div class="detail-card risk-card">
+        <div class="risk-title">Overall Security Risk</div>
+
+        <div class="risk-score">
+            {{ analysis.risk_score|floatformat:1 }}
+        </div>
+
+        {% if analysis.risk_level == "CRITICAL" %}
+            <span class="badge bg-danger">CRITICAL</span>
+        {% elif analysis.risk_level == "HIGH" %}
+            <span class="badge bg-danger">HIGH</span>
+        {% elif analysis.risk_level == "MEDIUM" %}
+            <span class="badge bg-warning text-dark">MEDIUM</span>
+        {% else %}
+            <span class="badge bg-success">LOW</span>
+        {% endif %}
+    </div>
+
+    <!-- Email Information -->
+    <div class="detail-card">
+        <h5>📧 Email Information</h5>
+
+        <div class="email-info">
+            <div>
+                <strong>Sender</strong>
+                <p>
+                    {% if analysis.sender_email %}
+                        {{ analysis.sender_email }}
+                    {% else %}
+                        Not provided
+                    {% endif %}
+                </p>
+            </div>
+
+            <div>
+                <strong>Subject</strong>
+                <p>
+                    {% if analysis.subject %}
+                        {{ analysis.subject }}
+                    {% else %}
+                        No Subject
+                    {% endif %}
+                </p>
+            </div>
+
+            <div>
+                <strong>Analyzed On</strong>
+                <p>{{ analysis.created_at|date:"d M Y, H:i" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Scores -->
+    <div class="detail-card">
+        <h5>🔍 Security Analysis</h5>
+
+        <div class="score-grid">
+            <div class="score-box">
+                <span>Spam Probability</span>
+                <strong>{{ analysis.spam_probability|floatformat:1 }}%</strong>
+            </div>
+
+            <div class="score-box">
+                <span>Phishing Probability</span>
+                <strong>{{ analysis.phishing_probability|floatformat:1 }}%</strong>
+            </div>
+
+            <div class="score-box">
+                <span>URL Risk Score</span>
+                <strong>{{ analysis.url_risk_score|floatformat:1 }}</strong>
+            </div>
+
+            <div class="score-box">
+                <span>Sentiment</span>
+                <strong>{{ analysis.sentiment }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Body -->
+    <div class="detail-card">
+        <h5>📝 Email Content</h5>
+
+        <div class="email-body">
+            {{ analysis.email_body|linebreaksbr }}
+        </div>
+    </div>
+
+    <!-- Detected Threats -->
+    {% if analysis.detected_threats %}
+    <div class="detail-card">
+        <h5>⚠️ Detected Threats</h5>
+
+        <ul class="threat-list">
+            {% for threat in analysis.detected_threats %}
+                <li>{{ threat }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Explanation -->
+    {% if analysis.explanation %}
+    <div class="detail-card">
+        <h5>💡 Security Explanation</h5>
+
+        <ul class="explanation-list">
+            {% for reason in analysis.explanation %}
+                <li>{{ reason }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- URLs -->
+    {% if analysis.detected_urls %}
+    <div class="detail-card">
+        <h5>🔗 Detected URLs</h5>
+
+        {% for item in analysis.detected_urls %}
+        <div class="url-box">
+
+            {% if item.url %}
+                <div class="url-text">{{ item.url }}</div>
+            {% endif %}
+
+            {% if item.status %}
+                <span class="badge bg-warning text-dark">
+                    {{ item.status|upper }}
+                </span>
+            {% endif %}
+
+            {% if item.reasons %}
+                <ul>
+                    {% for reason in item.reasons %}
+                        <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Recommendation -->
+    {% if analysis.recommendation %}
+    <div class="detail-card recommendation-card">
+        <h5>🛡️ Recommendation</h5>
+        <p>{{ analysis.recommendation }}</p>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

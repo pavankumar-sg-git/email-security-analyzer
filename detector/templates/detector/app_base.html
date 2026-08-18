@@ -1,0 +1,17 @@
+{% extends "detector/base.html" %}
+{% block content %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <nav class="nav flex-column">
+            <a class="nav-link {% block nav_dashboard %}{% endblock %}" href="{% url 'dashboard' %}">Dashboard</a>
+            <a class="nav-link {% block nav_analyze %}{% endblock %}" href="{% url 'analyze_email' %}">Analyze Email</a>
+            <a class="nav-link {% block nav_history %}{% endblock %}" href="{% url 'analysis_history' %}">History</a>
+            <a class="nav-link {% block nav_reports %}{% endblock %}" href="{% url 'reports' %}">Reports</a>
+            <a class="nav-link {% block nav_profile %}{% endblock %}" href="{% url 'profile' %}">Profile</a>
+        </nav>
+    </aside>
+    <main class="main-content">
+        {% block app_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

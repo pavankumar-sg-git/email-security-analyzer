@@ -1,0 +1,205 @@
+{% extends "detector/app_base.html" %}
+
+{% block title %}Analysis History{% endblock %}
+
+{% block app_content %}
+
+<div class="history-page">
+
+    <div class="history-header">
+        <div>
+            <h3>📋 Analysis History</h3>
+            <p>View all your previously analyzed emails.</p>
+        </div>
+
+        <a href="{% url 'analyze_email' %}" class="btn btn-primary">
+            🔍 Analyze Email
+        </a>
+    </div>
+<div class="card-security history-filters">
+
+    <form method="get">
+
+        <div class="filter-row">
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="form-control"
+                placeholder="Search by subject or sender..."
+            >
+
+            <select name="risk" class="form-select">
+
+                <option value="">All Risk Levels</option>
+
+                {% for value, label in risk_levels %}
+                    <option
+                        value="{{ value }}"
+                        {% if selected_risk == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+                🔍 Search
+            </button>
+
+            <a href="{% url 'analysis_history' %}" class="btn btn-secondary">
+                Clear
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+    {% if analyses %}
+
+    <div class="card-security">
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Spam</th>
+                        <th>Phishing</th>
+                        <th>Risk Score</th>
+                        <th>Risk Level</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for analysis in analyses %}
+
+                    <tr>
+
+                        <td>
+                            <a
+                                href="{% url 'analysis_detail' analysis.id %}"
+                                class="analysis-link"
+                            >
+                                {% if analysis.subject %}
+                                    {{ analysis.subject|truncatechars:40 }}
+                                {% else %}
+                                    No Subject
+                                {% endif %}
+                            </a>
+                        </td>
+
+                        <td>
+                            {{ analysis.spam_probability|floatformat:1 }}%
+                        </td>
+
+                        <td>
+                            {{ analysis.phishing_probability|floatformat:1 }}%
+                        </td>
+
+                        <td>
+                            {{ analysis.risk_score|floatformat:1 }}
+                        </td>
+
+                        <td>
+                            {% if analysis.risk_level == "CRITICAL" %}
+                                <span class="badge bg-danger">CRITICAL</span>
+                            {% elif analysis.risk_level == "HIGH" %}
+                                <span class="badge bg-danger">HIGH</span>
+                            {% elif analysis.risk_level == "MEDIUM" %}
+                                <span class="badge bg-warning text-dark">MEDIUM</span>
+                            {% else %}
+                                <span class="badge bg-success">LOW</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ analysis.created_at|date:"d M Y, H:i" }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+            {% if page_obj.has_other_pages %}
+
+<nav class="history-pagination">
+
+    {% if page_obj.has_previous %}
+        <a
+            href="?page={{ page_obj.previous_page_number }}&search={{ search }}&risk={{ selected_risk }}"
+            class="page-btn"
+        >
+            ← Previous
+        </a>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+
+        {% if page_obj.number == num %}
+
+            <span class="page-btn active">
+                {{ num }}
+            </span>
+
+        {% else %}
+
+            <a
+                href="?page={{ num }}&search={{ search }}&risk={{ selected_risk }}"
+                class="page-btn"
+            >
+                {{ num }}
+            </a>
+
+        {% endif %}
+
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+        <a
+            href="?page={{ page_obj.next_page_number }}&search={{ search }}&risk={{ selected_risk }}"
+            class="page-btn"
+        >
+            Next →
+        </a>
+    {% endif %}
+
+</nav>
+
+{% endif %}
+
+        </div>
+    </div>
+
+    {% else %}
+
+    <div class="card-security empty-history">
+
+        <div class="empty-icon">📭</div>
+
+        <h5>No Analysis History</h5>
+
+        <p>
+            You haven't analyzed any emails yet.
+        </p>
+
+        <a href="{% url 'analyze_email' %}" class="btn btn-primary">
+            Analyze Your First Email
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

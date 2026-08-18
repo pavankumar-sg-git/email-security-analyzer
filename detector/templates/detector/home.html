@@ -1,0 +1,36 @@
+{% extends "detector/base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero-section">
+    <h1>AI-powered protection against <span class="highlight">spam and phishing</span> emails.</h1>
+    <p class="lead">Paste an email or upload a file and get an instant risk score, threat breakdown, and clear explanation — powered by machine learning and NLP.</p>
+    {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-security btn-lg">Go to Dashboard</a>
+    {% else %}
+        <a href="{% url 'register' %}" class="btn btn-security btn-lg">Get Started Free</a>
+    {% endif %}
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <span class="icon">&#128269;</span>
+            <h5>Spam Detection</h5>
+            <p class="text-secondary mb-0">TF-IDF + ML models trained and evaluated on real spam datasets.</p>
+        </div>
+        <div class="feature-card">
+            <span class="icon">&#9888;&#65039;</span>
+            <h5>Phishing Analysis</h5>
+            <p class="text-secondary mb-0">Detects urgency, credential requests, and social-engineering patterns.</p>
+        </div>
+        <div class="feature-card">
+            <span class="icon">&#128279;</span>
+            <h5>URL Safety Checks</h5>
+            <p class="text-secondary mb-0">Flags suspicious links without ever visiting them.</p>
+        </div>
+        <div class="feature-card">
+            <span class="icon">&#128202;</span>
+            <h5>Explainable Results</h5>
+            <p class="text-secondary mb-0">Clear reasons behind every risk score — no black boxes.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

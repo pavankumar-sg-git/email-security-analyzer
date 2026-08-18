@@ -1,0 +1,82 @@
+{% extends "detector/app_base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block app_content %}
+
+<div class="reports-page">
+
+    <div class="page-header">
+        <div>
+            <h3>📊 Security Reports</h3>
+            <p>Overview of your email security activity.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3 col-6">
+            <div class="stat-card">
+                <div class="stat-label">Total Emails</div>
+                <div class="stat-value">{{ total }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="stat-card">
+                <div class="stat-label">Spam Detected</div>
+                <div class="stat-value">{{ spam_count }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="stat-card">
+                <div class="stat-label">Phishing Detected</div>
+                <div class="stat-value">{{ phishing_count }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="stat-card">
+                <div class="stat-label">Average Risk</div>
+                <div class="stat-value">
+                    {{ average_risk|floatformat:1 }}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card-security">
+
+        <h5>Risk Distribution</h5>
+
+        <div class="report-grid">
+
+            <div class="report-item">
+                <span>🟢 Low</span>
+                <strong>{{ low_count }}</strong>
+            </div>
+
+            <div class="report-item">
+                <span>🟡 Medium</span>
+                <strong>{{ medium_count }}</strong>
+            </div>
+
+            <div class="report-item">
+                <span>🟠 High</span>
+                <strong>{{ high_count }}</strong>
+            </div>
+
+            <div class="report-item">
+                <span>🔴 Critical</span>
+                <strong>{{ critical_count }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

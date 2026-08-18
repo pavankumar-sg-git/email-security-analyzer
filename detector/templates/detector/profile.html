@@ -1,0 +1,56 @@
+{% extends "detector/app_base.html" %}
+
+{% block title %}Profile{% endblock %}
+
+{% block app_content %}
+
+<div class="profile-page">
+
+    <div class="profile-card">
+
+        <div class="profile-avatar">
+            {{ user.username|first|upper }}
+        </div>
+
+        <h3>{{ user.username }}</h3>
+
+        <p class="profile-email">
+            {{ user.email }}
+        </p>
+
+        <div class="profile-stats">
+
+            <div>
+                <span>Total Analyses</span>
+                <strong>{{ total_analyses }}</strong>
+            </div>
+
+            <div>
+                <span>Member Since</span>
+                <strong>
+                    {{ user.date_joined|date:"d M Y" }}
+                </strong>
+            </div>
+
+            <div>
+                <span>Last Login</span>
+                <strong>
+                    {% if user.last_login %}
+                        {{ user.last_login|date:"d M Y" }}
+                    {% else %}
+                        First Login
+                    {% endif %}
+                </strong>
+            </div>
+
+        </div>
+
+        <a href="{% url 'logout' %}" class="btn btn-danger">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

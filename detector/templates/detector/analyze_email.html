@@ -1,0 +1,470 @@
+{% extends "detector/base.html" %}
+
+{% block content %}
+
+<div class="analysis-page">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="analysis-header">
+
+        <h1>🛡️ Email Security Analyzer</h1>
+
+        <p>
+            Analyze an email for spam, phishing,
+            suspicious URLs and emotional pressure.
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+         EMAIL FORM
+         ===================================================== -->
+
+    <div class="analysis-card">
+
+        <h2>Analyze an Email</h2>
+
+        <p class="card-description">
+            Enter the email information below and our
+            security engine will analyze it.
+        </p>
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            <!-- FORM ERRORS -->
+
+            {% if form.non_field_errors %}
+
+                <div class="form-error">
+
+                    {% for error in form.non_field_errors %}
+
+                        <p>{{ error }}</p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- SENDER -->
+
+            <div class="form-group">
+
+                <label for="{{ form.sender_email.id_for_label }}">
+                    Sender Email
+                </label>
+
+                {{ form.sender_email }}
+
+                {% if form.sender_email.errors %}
+
+                    <div class="field-error">
+
+                        {% for error in form.sender_email.errors %}
+                            {{ error }}
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- SUBJECT -->
+
+            <div class="form-group">
+
+                <label for="{{ form.subject.id_for_label }}">
+                    Subject
+                </label>
+
+                {{ form.subject }}
+
+                {% if form.subject.errors %}
+
+                    <div class="field-error">
+
+                        {% for error in form.subject.errors %}
+                            {{ error }}
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- BODY -->
+
+            <div class="form-group">
+
+                <label for="{{ form.body.id_for_label }}">
+                    Email Body
+                </label>
+
+                {{ form.body }}
+
+                {% if form.body.errors %}
+
+                    <div class="field-error">
+
+                        {% for error in form.body.errors %}
+                            {{ error }}
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="analyze-btn"
+            >
+                🔍 Analyze Email
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- =====================================================
+         RESULTS
+         ===================================================== -->
+
+    {% if result %}
+
+    <div class="results-container">
+
+        <div class="results-header">
+
+            <h2>Security Analysis Result</h2>
+
+            <p>
+                Analysis completed successfully.
+            </p>
+
+        </div>
+
+
+        <!-- =================================================
+             OVERALL RISK
+             ================================================= -->
+
+        <div class="overall-risk-card">
+
+            <span class="result-label">
+                Overall Security Risk
+            </span>
+
+            <div class="overall-score">
+                {{ result.overall_risk.overall_score }}
+            </div>
+
+            <div class="overall-level">
+                {{ result.overall_risk.risk_level }}
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SECURITY SUMMARY
+             ================================================= -->
+
+        <div class="result-grid">
+
+
+            <!-- SPAM -->
+
+            <div class="result-card">
+
+                <div class="result-icon">
+                    📧
+                </div>
+
+                <h3>Spam Detection</h3>
+
+                <p>
+                    <strong>Label:</strong>
+                    {{ result.spam_detection.label }}
+                </p>
+
+                <p>
+                    <strong>Spam Probability:</strong>
+                    {{ result.spam_detection.spam_probability }}%
+                </p>
+
+                <p>
+                    <strong>Ham Probability:</strong>
+                    {{ result.spam_detection.ham_probability }}%
+                </p>
+
+            </div>
+
+
+            <!-- PHISHING -->
+
+            <div class="result-card">
+
+                <div class="result-icon">
+                    🎣
+                </div>
+
+                <h3>Phishing Detection</h3>
+
+                <p>
+                    <strong>Detected:</strong>
+
+                    {% if result.phishing_detection.is_phishing %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+
+                </p>
+
+                <p>
+                    <strong>Score:</strong>
+                    {{ result.phishing_detection.phishing_score }}
+                </p>
+
+                <p>
+                    <strong>Risk:</strong>
+                    {{ result.phishing_detection.risk_level }}
+                </p>
+
+            </div>
+
+
+            <!-- URL -->
+
+            <div class="result-card">
+
+                <div class="result-icon">
+                    🔗
+                </div>
+
+                <h3>URL Security</h3>
+
+                <p>
+                    <strong>URL Score:</strong>
+                    {{ result.url_analysis.url_score }}
+                </p>
+
+                <p>
+                    <strong>URLs Found:</strong>
+                    {{ result.url_analysis.urls|length }}
+                </p>
+
+            </div>
+
+
+            <!-- SENTIMENT -->
+
+            <div class="result-card">
+
+                <div class="result-icon">
+                    🧠
+                </div>
+
+                <h3>Sentiment</h3>
+
+                <p>
+                    <strong>Sentiment:</strong>
+                    {{ result.sentiment_analysis.sentiment.sentiment }}
+                </p>
+
+                <p>
+                    <strong>Compound:</strong>
+                    {{ result.sentiment_analysis.sentiment.compound_score }}
+                </p>
+
+            </div>
+
+
+            <!-- PRESSURE -->
+
+            <div class="result-card">
+
+                <div class="result-icon">
+                    ⚠️
+                </div>
+
+                <h3>Emotional Pressure</h3>
+
+                <p>
+                    <strong>Score:</strong>
+                    {{ result.emotional_pressure.pressure_score }}
+                </p>
+
+                <p>
+                    <strong>Level:</strong>
+                    {{ result.emotional_pressure.pressure_level }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             PHISHING REASONS
+             ================================================= -->
+
+        {% if result.phishing_detection.reasons %}
+
+        <div class="details-card">
+
+            <h3>🎣 Phishing Indicators</h3>
+
+            <ul>
+
+                {% for reason in result.phishing_detection.reasons %}
+
+                    <li>{{ reason }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             URL DETAILS
+             ================================================= -->
+
+        {% if result.url_analysis.urls %}
+
+        <div class="details-card">
+
+            <h3>🔗 URL Analysis</h3>
+
+
+            {% for url in result.url_analysis.urls %}
+
+            <div class="url-item">
+
+                <p>
+                    <strong>URL:</strong>
+                    {{ url.url }}
+                </p>
+
+                <p>
+                    <strong>Domain:</strong>
+                    {{ url.domain }}
+                </p>
+
+                <p>
+                    <strong>Protocol:</strong>
+                    {{ url.scheme }}
+                </p>
+
+                <p>
+                    <strong>Risk Score:</strong>
+                    {{ url.risk_score }}
+                </p>
+
+                <p>
+                    <strong>Risk Level:</strong>
+                    {{ url.risk_level }}
+                </p>
+
+
+                {% if url.reasons %}
+
+                <ul>
+
+                    {% for reason in url.reasons %}
+
+                        <li>{{ reason }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             EMOTIONAL PRESSURE DETAILS
+             ================================================= -->
+
+        {% if result.emotional_pressure.reasons %}
+
+        <div class="details-card">
+
+            <h3>⚠️ Emotional Pressure Indicators</h3>
+
+            <ul>
+
+                {% for reason in result.emotional_pressure.reasons %}
+
+                    <li>{{ reason }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             OVERALL REASONS
+             ================================================= -->
+
+        {% if result.overall_risk.reasons %}
+
+        <div class="details-card">
+
+            <h3>🛡️ Overall Security Reasons</h3>
+
+            <ul>
+
+                {% for reason in result.overall_risk.reasons %}
+
+                    <li>{{ reason }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
